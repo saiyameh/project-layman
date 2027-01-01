@@ -15,19 +15,21 @@ const EDITOR_MAP: Record<string, string> = {
 const GUI_EDITORS = new Set(['code', 'cursor', 'zed', 'webstorm', 'idea', 'subl']);
 const NEW_WINDOW_EDITORS = new Set(['code', 'cursor']);
 
-export function detectInstalledEditors(): string[] {
-  const found: string[] = [];
-  for (const cmd of Object.keys(EDITOR_MAP)) {
-    try {
-      const { status } = spawnSync('which', [cmd], { stdio: 'pipe' });
-      if (status === 0) {
-        found.push(cmd);
-      }
-    } catch {
-      // not found
-    }
+export function commandLookup(platform: NodeJS.Platform = process.platform): string {
+  return platform === 'win32' ? 'where' : 'which';
+}
+
+export function commandExists(cmd: string, platform: NodeJS.Platform = process.platform): boolean {
+  try {
+    const { status } = spawnSync(commandLookup(platform), [cmd], { stdio: 'pipe' });
+    return status === 0;
+  } catch {
+    return false;
   }
-  return found;
+}
+
+export function detectInstalledEditors(): string[] {
+  return Object.keys(EDITOR_MAP).filter(cmd => commandExists(cmd));
 }
 
 export async function openInEditor(paths: string[], editorCommand: string): Promise<void> {
