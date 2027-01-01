@@ -4,7 +4,7 @@ import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import chalk from 'chalk';
 import { configExists, loadConfig, validateToken, checkConnectivity, type LaymanConfig } from './config.js';
-import { detectInstalledEditors, getEditorDisplayName } from './workspace.js';
+import { commandExists, detectInstalledEditors, getEditorDisplayName } from './workspace.js';
 import { ScriptDescriber } from './describers/script-describer.js';
 import { checkLLMConnection, getLLMConfigError } from './contribute/llm.js';
 
@@ -22,11 +22,6 @@ interface CheckResult {
   label: string;
   ok: boolean;
   detail: string;
-}
-
-function checkCommand(cmd: string): boolean {
-  const { status } = spawnSync('which', [cmd], { stdio: 'pipe' });
-  return status === 0;
 }
 
 function getCommandVersion(cmd: string): string {
@@ -56,7 +51,7 @@ export async function runDoctor(): Promise<void> {
   });
 
   // 2. Git
-  const hasGit = checkCommand('git');
+  const hasGit = commandExists('git');
   results.push({
     label: 'Git',
     ok: hasGit,
@@ -128,7 +123,7 @@ export async function runDoctor(): Promise<void> {
     });
 
     // 10. Editor
-    const editorInstalled = checkCommand(config.editor_command);
+    const editorInstalled = commandExists(config.editor_command);
     results.push({
       label: 'Editor',
       ok: editorInstalled,
