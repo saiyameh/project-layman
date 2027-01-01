@@ -5,6 +5,7 @@
 ## Checklist
 
 - [ ] `npm run build` passes
-- [ ] Caveman voice maintained for all user-facing messages (`UGH.` prefix)
+- [ ] `npm test` passes
+- [ ] User-facing text uses short, clear sentences (no `UGH.` prefix or uppercase emphasis)
 - [ ] All `@clack/prompts` calls guarded with `p.isCancel`
 - [ ] No secrets or tokens committed
